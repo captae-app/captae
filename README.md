@@ -1,2 +1,145 @@
-# captae
-Download captae - local media downloader and library for macOS, Windows and Linux, with a browser extension and an MCP server for AI assistants
+# Captae
+
+A local media downloader and manager for macOS, Windows and Linux. Paste a link, or click “Download” next to a video in your browser: Captae picks the quality, downloads it, saves it as a file that's easy to use, and adds it to a library you can search by subtitles.
+AI assistants such as Claude and Cursor can also have it download, find items and transcribe through MCP. All files, items and sign-ins stay on your own computer. Open source under AGPL-3.0.
+
+![Downloads](screenshots/downloads.png)
+
+## What it does
+
+- **Download**: video and audio from YouTube, Bilibili, X, Douyin / TikTok, Instagram and other sites (web pages go to yt-dlp), M3U8 (HLS) streams and direct media links.
+  See how big each quality is before you download; pick what you want from playlists, multi-video posts and Bilibili parts; download only part of a video (“+” › “Download only part…” in the input box); for a stream that's live, “Record from now”, then “Stop and save” when you have enough.
+- **Sites that need sign-in work too**: sign in once in Captae's own sign-in window, or let the browser extension bring along your browser's sign-in (see “Signing in” below).
+- **Says why a download failed**: needs sign-in, needs verification, region-locked, blocked by the network, video removed, DRM-protected… Each case has its own explanation and a button for the next step, not a generic “failed”.
+- **Library**: downloads are added automatically; search by title, tag and what's said in the subtitles. When a search matches a line in the subtitles, Captae shows which line and when: click it to play from there, cut out that line, or join several lines into one clip. Convert formats (MP4, WebM, MOV, ProRes, MP3, FLAC…), trim precisely, combine, swap audio tracks, generate and burn in subtitles (after translating, you can keep the original too for bilingual subtitles), Show in Finder. Re-encoding uses the graphics card, and falls back to regular encoding if it can't.
+  Drag videos, audio and images (or folders of them) from your computer into the window to add them to the Library; the files stay where they are. “Copy files” lets you paste them into Finder or a video editor.
+  You can have your own AI model (DeepSeek, OpenAI, a local Ollama…, with your own key) sort items into categories by content and tag them. Rename or merge the categories as you like, and new downloads are filed automatically. Only titles, descriptions and sources are sent, plus the thumbnail and the first part of the subtitles (up to 300 characters) when the text says too little.
+- **Speech to text**: videos without subtitles are transcribed on your computer into subtitles and a transcript (faster-whisper; audio is never uploaded).
+- **Send to AI**: turns a video into a transcript plus key frames on your clipboard. Paste it into an AI chat and the AI can understand the video.
+- **Copy a link, then download**: if you copy a video link and open Captae within a minute, it asks on the Downloads page whether to download it (nothing pops up at the moment you copy). You can also paste straight into Captae. Text copied with “Share” in apps like Douyin, Xiaohongshu and Bilibili works too: Captae takes the link out of it. Paste several links at once and press Return to download them all. On macOS and Linux you can also drag a link from the browser's address bar into Captae to download it (on Windows, paste it).
+- **Subscriptions**: subscribe to YouTube and Bilibili channels and playlists, or podcast RSS feeds. While Captae is open it checks every 6 hours, and the number of new videos shows next to “Subscriptions” in the sidebar. You can just be told, or have new videos downloaded automatically. When you paste a channel or playlist link, you can subscribe right there.
+- **Browser extension**: a download button and a quality menu appear next to videos on web pages, with progress in the bottom-right corner. The toolbar panel lists the videos, audio and images you can download from the page, and recent finds also show up in Captae's sidebar.
+  On YouTube, X, RedNote, Bilibili, TikTok, Douyin, Instagram and Facebook, the “Download” button sits right in the site's own row of buttons (next to Like and Share), and in a feed each post's button downloads that post's video.
+  RedNote image posts and X image posts download as original images. You can also paste a RedNote image note (sign in to RedNote in Captae first) or a Douyin image post into Captae, and Live Photos are saved as Apple Live Photos. For videos with subtitles, you can download just the subtitles (SRT) from the menu.
+- **Save web pages**: right-click a page and choose “Save this page”, or use Save › Save as web page in the extension panel. The whole page becomes one .html file with its images, fonts, styles and the current frame of each video inside, so it opens even offline. When Captae is open, it goes into the Library.
+- **Clone sites**: right-click and choose “Clone site…” to record every request a page makes (optionally with up to 30 linked pages on the same site) into the Library. Later, Captae replays it on your computer with the site's own scripts still running, so you can click around and move between pages, even offline.
+- **Rebuild with AI as an editable project**: if [magpie](https://github.com/yetone/magpie) is installed, a model you pick in magpie can rewrite a cloned page as a clean HTML / CSS project. Captae compares it with the original by screenshot and has it revised if it's far off (up to 3 rounds). This uses your model quota in magpie.
+- **AI assistants**: the MCP server offers tools for downloading, converting, subtitles, trimming, combining, searching and filing the library, searching what's said in subtitles, presets, Send to AI and more. It also has a few prompts for studying a video (shots, structure, key points and quotes, moments to clip) that your own AI runs. You can turn it off entirely or allow only some tools, and every call is logged.
+- **Languages**: the interface, messages and command line support 简体中文, English, 繁體中文, 日本語, 한국어, Deutsch, Español and Français. It follows your system by default and can be changed in Settings.
+
+| | |
+|---|---|
+| ![Library](screenshots/library.jpg) | ![Welcome tour](screenshots/onboarding.jpg) |
+| ![Settings: Signed-in sites](screenshots/settings.png) | ![AI assistant](screenshots/agent.png) |
+
+## Downloading only part of a video
+
+- In the input box on the Downloads page, click “+” › “Download only part…” and enter the start and end times (`1:23` or seconds; leave the end empty to go to the end). By default it cuts quickly at keyframes, so the part may start a little early; turn on “Precise cut” for a frame-accurate cut, which re-encodes and takes longer.
+- Videos on web pages (YouTube, Bilibili and so on) download just that part, without downloading the whole video. Direct links and M3U8 can't be downloaded in part: they're downloaded whole, then cut, and only the part is kept. The file name and the title in the Library end with the time range.
+- A part doesn't count as having “already downloaded” the video: the extension's download button stays as it was, and “Send to AI” won't use the part as the whole video.
+- AI assistants: `start`, `end` and `precise` on `download`. Command line: `captae download <url> --section 1:23-4:56 [--precise]`.
+- For a video that's already downloaded, use “Trim” in the Library.
+
+## Recording live streams
+
+- When Captae reads a link that's live right now (radio streams included), it says “This is a live stream in progress”, and recording starts only when you click “Record from now”. While recording, you can click “Stop and save” on the Downloads page, on the extension's card on the web page, or in the extension's toolbar panel;
+  what was recorded becomes a playable file in your library. “Cancel recording” deletes what was recorded and asks you to confirm first. If the stream ends on its own, the recording is saved automatically.
+- A live link you've recorded doesn't count as “already downloaded”: a live channel's link gives different content each time, so the extension's button, quality menu and toolbar panel never say “Downloaded” for it.
+- When an AI assistant asks Captae to record a live stream, it records at most 10 minutes by default (the assistant can ask for a length, up to 180 minutes), then stops and saves automatically. You can also “Stop and save” in Captae any time sooner.
+- Command line: `captae download <url> --record-live [--max-minutes N]`. Without `--max-minutes` it keeps recording; press Ctrl-C once to stop and save, and again to quit right away.
+  Raw data that hasn't been processed yet is kept: the command line tells you where, and it's deleted automatically after 7 days.
+- If Captae quits in the middle of a recording, it processes what was recorded into your library the next time it opens, and tells you once where it is.
+
+## Connect an AI assistant
+
+On Captae's “AI assistant” page:
+
+- **Claude Desktop, Cursor**: click “Add automatically”. It first shows you which config file it will change and what it will add, and writes only after you confirm. Restart the AI assistant afterward.
+- **Claude Code**: run the line shown on the page in a terminal; it looks like `claude mcp add captae -- /Applications/Captae.app/Contents/MacOS/captae mcp --stdio`.
+- **Other AI assistants that support MCP**: the MCP command is `<Captae's location>/Contents/MacOS/captae mcp --stdio` (`captae.exe` in the install folder on Windows, `/usr/lib/Captae/captae` on Linux; stdio transport). If the assistant supports Skills, click “Export Skill file” and put the file in its skills folder (same content as `skills/captae/SKILL.md`).
+
+On that page you can turn off AI access entirely or turn off individual tools. Only with Advanced mode on can the AI pass its own yt-dlp, aria2 and ffmpeg arguments. AI assistants can't see your sign-ins (cookies); when one asks Captae to download, the sites you've signed in to in Captae are used, just as when you download yourself. Everything it does is listed in “Recent calls”.
+
+## What's supported
+
+- Web videos go through the bundled [yt-dlp](https://github.com/yt-dlp/yt-dlp) (included in the installer and checked for updates every day), which covers over a thousand sites. After a site changes, yt-dlp may not be able to read it for a while;
+  Captae then says “The download engine can't read this site right now” and points you to downloading it on the web page with the browser extension (the extension takes the address of the media playing on the page).
+- Sites yt-dlp doesn't support, and image posts (Flickr, pixiv…), also go to the extension. RedNote image notes and Douyin image posts can also be pasted into Captae.
+- **WeChat Channels**: share links (`weixin.qq.com/sph/…`) can be downloaded in the quality used for share previews (usually 720p), not the original. They're read through the Tencent Yuanbao account you sign in to in Captae. Yuanbao accounts have been banned for this before, so use one you don't rely on; Captae explains this before your first download. The videos are encrypted and are decrypted on your computer. Links to the Channels web version don't work.
+- **No DRM**: for content protected by digital rights management, such as Netflix, Disney+, Spotify, Apple Music and VIP content on video sites, Captae says right away that it can't be downloaded and never tries to get around the protection. When members-only content only gives a preview clip without sign-in, that also counts as failed and isn't added to the library.
+- No automatic CAPTCHA solving or filling: when a site asks for verification, Captae opens the page so you can complete it yourself.
+
+The interface comes in 8 languages (简体中文, English, 繁體中文, 日本語, 한국어, Deutsch, Español, Français). Everything other than Simplified Chinese was translated by AI and hasn't been reviewed by native speakers yet.
+
+**Only download content you have the right to download, and follow the site's terms of service and the laws where you live.** Captae is a tool; how you use it is your responsibility.
+
+## Install
+
+[View all releases](../../releases)
+
+| Platform | Download | Run |
+|----------|----------|-----|
+| **Windows x64** | [Captae-x64-setup.exe](../../releases) | Run installer → launch Captae |
+| **Linux x64** | [Captae-Linux-x64.run](../../releases) | `chmod +x` → run installer |
+| **macOS Apple Silicon** | [Captae-arch64.dmg](../../releases) | Open DMG → drag to Applications |
+
+macOS 12 or later (Apple Silicon), Windows 10 / 11 (x64). The same page lists the SHA256 of each file and has the source archives of the bundled GPL programs (FFmpeg, aria2, yt-dlp).
+
+**macOS**
+
+- The app is signed with an Apple Developer ID certificate and notarized by Apple. The first time you open it, macOS asks whether you're sure you want to open an app downloaded from the internet; click “Open”.
+- yt-dlp, deno, ffmpeg and aria2, used for downloading, converting and speeding up downloads, are all included. There's nothing else to install.
+- The first time you use speech to text, click “Download” in the Welcome tour or in Settings (this installs about 60 MB of components and a recognition model of about 480 MB into Captae's data folder).
+- Upgrading: just replace Captae in Applications. Your library, tags, settings and unfinished downloads are kept. If you later go back to an older version, the library still works,
+  but once you change settings in the older version, the few settings that only exist in the newer one (update the download engine automatically, proxy, also use sign-ins from your browser) go back to their defaults;
+  and when the older version's command line or AI assistant downloads something, unfinished downloads may disappear from the list on the Downloads page (the partly downloaded files are still there).
+
+**Windows**
+
+- It installs for the current user (in `%LOCALAPPDATA%\Captae` by default) and doesn't need administrator rights. If WebView2 isn't on your computer, the installer downloads it automatically.
+- This version of the installer isn't code-signed, so Windows shows “Windows protected your PC”: click “More info”, then “Run anyway”.
+- yt-dlp, deno, ffmpeg and aria2 are all included. Data is stored in `%LOCALAPPDATA%\Captae\data`, and downloads go to Videos › Captae by default.
+- Uninstalling: uninstall Captae in Settings › Apps. Your data (library, settings, sign-ins) is kept by default; check “Delete the application data” to remove it too. Downloaded videos are never deleted.
+- On Windows, “Also use sign-ins from your browser” can only read Firefox: Chrome, Edge and others encrypt sign-in data in a way only they can unlock. For sites that need sign-in, sign in inside Captae or let the browser extension bring your sign-in along.
+
+**Linux**
+
+- Data is stored in `~/.local/share/captae`, and downloads go to Videos › Captae (your XDG videos folder) by default.
+- Reading sign-ins from Chrome-based browsers needs the system keyring (GNOME Keyring / KWallet) to be unlocked. Flatpak and Snap browsers can't be read.
+
+## Updates
+
+- From 0.3.0, Captae updates itself: once a day it asks GitHub whether there's a new version (it only checks the version number and sends no personal information). When there is one, it downloads it in the background and checks its signature,
+  and “Update to x.y.z” appears in the sidebar. Click “Relaunch” to switch to the new version; if you don't, it's installed the next time you quit Captae. In Settings › About Captae you can check for updates by hand or turn off “Update Captae automatically” (it still checks every day, but you click “Download and update” yourself).
+- **0.2.0 doesn't update itself**: download and install 0.3.0 or later once from Releases, and in-app updates work from then on.
+- macOS: drag Captae into Applications and open it from there (a copy opened straight from the disk image can't update itself). Accounts that aren't administrators are asked for an administrator password when updating.
+- Windows: updating runs the new installer, which only shows a progress bar and opens Captae when it's done.
+- Linux: the deb version asks for your password (`pkexec`) when you click “Relaunch”, so it isn't installed automatically when you quit; the AppImage version replaces the `.AppImage` file itself (its folder needs to be writable).
+- The browser extension follows along: after Captae updates, the extension reloads itself from the extension folder once. If you installed it from a different folder, the toolbar panel tells you; click “Reload” on the extensions page.
+
+## Install the browser extension
+
+On macOS, 16 browsers are supported: Chrome (including Beta, Dev, Canary and Chrome for Testing), Chromium, Edge (including Beta, Dev and Canary), Brave, Vivaldi, Opera, Opera GX, Arc and Aside.
+On Windows: Chrome, Chromium, all Edge channels, Brave, Vivaldi, Opera, Opera GX and Arc. On Linux: Chrome, Chromium, Edge, Brave, Vivaldi and Opera (Flatpak versions need their sandbox loosened once, as the “Browser extension” page explains; the Snap version of Chromium usually can't connect). Firefox and Safari aren't supported.
+The extension isn't in the stores yet, so load it in developer mode:
+
+1. Open Captae, go to the “Browser extension” page in the sidebar (or page 2 of the Welcome tour), choose your browser and click “Install”. This opens that browser's extensions page and shows the extension folder in Finder (File Explorer on Windows, your file manager on Linux).
+2. Turn on “Developer mode” in the top-right corner of the extensions page.
+3. Click “Load unpacked” and choose the extension folder (`Captae.app/Contents/Resources/extension` on macOS, `extension` in the install folder on Windows, `/usr/lib/Captae/extension` for the Linux deb and `~/.local/share/captae/extension` for the AppImage; you can copy the location on the “Browser extension” page).
+4. Back in Captae, once you see “Connected”, you're done. Each time Captae starts, it registers the connector the extension needs with the browsers you have installed, so there's nothing to set up by hand.
+
+## Signing in to sites that need it
+
+- **Sign in inside Captae**: when a download says it needs sign-in, click “Sign in to X” to open a separate sign-in window (the page is the site's own sign-in page, and the toolbar above it shows which site you're entering your password on).
+  Once you're signed in, the window closes and the waiting download continues. You can also sign in and out in Settings › Signed-in sites. Verification works the same way: complete it in the window, then click “Done”.
+- **Sign in with your browser**: passkeys don't work in the sign-in window, and clicking the password field won't offer your saved passwords (macOS only opens these up to browsers). To use them, click “Sign in with browser” in the toolbar:
+  Captae opens the site's sign-in page in the browser that has the extension. Sign in there, and the extension hands the sign-in back to Captae, the window closes and the download continues (the browser extension needs to be installed first).
+- **Bring your browser's sign-in with the extension**: “Use my sign-in for this site” in the extension panel is on by default (remembered per site), so sites you've signed in to in your browser just work when you download with the extension.
+- **Read sign-ins from your browser**: “Also use sign-ins from your browser” in Settings is off by default. Turn it on and pasted links also use your browser's sign-ins (reading Chrome brings up a Keychain prompt; reading Safari needs Full Disk Access for Captae).
+- YouTube is the exception: by default no sign-in is used, only for age-restricted videos, members-only videos, or when YouTube asks you to confirm you're not a bot (downloading a lot with an account may get the account limited by YouTube). You'll see a note the first time.
+- Sign-ins stay on this computer: sign-ins made in Captae are kept in the sign-in window's own storage, written temporarily for the download engine during a download and deleted afterward; sign-ins brought along by the extension are used only for that one download.
+
+## License
+
+Captae's own code is licensed under AGPL-3.0-or-later (`LICENSE`). The yt-dlp, FFmpeg and aria2 bundled in the installer are standalone programs that keep their own licenses (including GPL).
+Open-source components, fonts and images used in the interface are listed in `THIRD_PARTY_NOTICES.md` and `licenses/`.
